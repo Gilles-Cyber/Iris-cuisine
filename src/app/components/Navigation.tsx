@@ -122,33 +122,173 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
       </AnimatePresence>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <button
-            onClick={handleLogoClick}
-            className="hover:opacity-80 transition-opacity relative"
-          >
-            <Logo size="md" />
-            {logoClicks > 0 && logoClicks < 7 && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs"
-              >
-                {logoClicks}
-              </motion.div>
-            )}
-          </button>
+        <div className="flex flex-col md:gap-4">
+          {/* Top Row: Logo and Utilities */}
+          <div className="flex items-center justify-between h-20">
+            {/* Logo */}
+            <button
+              onClick={handleLogoClick}
+              className="hover:opacity-80 transition-opacity relative"
+            >
+              <Logo size="md" />
+              {logoClicks > 0 && logoClicks < 7 && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs"
+                >
+                  {logoClicks}
+                </motion.div>
+              )}
+            </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
+
+
+            {/* Right side buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
+                className="p-3 rounded-lg hover:bg-muted transition-colors relative group"
+                title={language === 'fr' ? 'Switch to English' : 'Passer en Français'}
+              >
+                <Globe className="w-6 h-6 text-foreground" />
+                <span className="absolute -bottom-1 -right-1 text-[10px] font-bold bg-primary text-white rounded-full px-1">
+                  {language.toUpperCase()}
+                </span>
+              </button>
+
+              <button
+                onClick={toggleTheme}
+                className="p-3 rounded-lg hover:bg-muted transition-colors"
+                title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              >
+                {theme === 'light' ? (
+                  <Sun className="w-6 h-6 text-primary" />
+                ) : (
+                  <Moon className="w-6 h-6 text-foreground" />
+                )}
+              </button>
+
+              <button
+                onClick={() => onNavigate('cart')}
+                className="relative p-3 rounded-lg hover:bg-muted transition-colors"
+              >
+                <ShoppingCart className="w-6 h-6 text-foreground" />
+                {cartItemsCount > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-1 -right-1 bg-secondary text-secondary-foreground text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-lg"
+                  >
+                    {cartItemsCount}
+                  </motion.span>
+                )}
+              </button>
+
+              {/* Settings Button */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="p-3 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <Settings className="w-6 h-6 text-foreground" />
+                </button>
+
+                {/* Settings Dropdown */}
+                <AnimatePresence>
+                  {showSettings && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute right-0 mt-2 w-64 bg-card rounded-xl shadow-2xl border border-border overflow-hidden"
+                    >
+                      <div className="p-4 border-b border-border">
+                        <h3 className="font-medium mb-1">{t('settings')}</h3>
+                        <p className="text-xs text-muted-foreground">
+                          {t('language')} & {t('theme')}
+                        </p>
+                      </div>
+
+                      {/* Theme Toggle */}
+                      <div className="p-4 border-b border-border">
+                        <label className="text-sm mb-2 block">{t('theme')}</label>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => {
+                              if (theme === 'dark') toggleTheme();
+                            }}
+                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'light'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted hover:bg-muted/80'
+                              }`}
+                          >
+                            <Sun className="w-4 h-4" />
+                            <span className="text-sm">{t('lightMode')}</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (theme === 'light') toggleTheme();
+                            }}
+                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'dark'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted hover:bg-muted/80'
+                              }`}
+                          >
+                            <Moon className="w-4 h-4" />
+                            <span className="text-sm">{t('darkMode')}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Language Toggle */}
+                      <div className="p-4">
+                        <label className="text-sm mb-2 block">{t('language')}</label>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => setLanguage('fr')}
+                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'fr'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted hover:bg-muted/80'
+                              }`}
+                          >
+                            <Globe className="w-4 h-4" />
+                            <span className="text-sm">Français</span>
+                          </button>
+                          <button
+                            onClick={() => setLanguage('en')}
+                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'en'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted hover:bg-muted/80'
+                              }`}
+                          >
+                            <Globe className="w-4 h-4" />
+                            <span className="text-sm">English</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Admin hint */}
+                      <div className="p-3 bg-muted/30 text-xs text-muted-foreground text-center">
+                        💡 {language === 'fr' ? 'Cliquez 7 fois sur le logo pour accéder à l\'admin' : 'Click the logo 7 times to access admin'}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Navigation (Bottom Row) */}
+          <div className="hidden md:flex items-center justify-center gap-8 pb-4">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${currentPage === item.id
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'text-foreground hover:bg-muted'
+                className={`flex items-center gap-2 px-6 py-2 rounded-full transition-all ${currentPage === item.id
+                  ? 'bg-primary text-primary-foreground shadow-md font-medium'
+                  : 'text-foreground hover:bg-muted font-medium'
                   }`}
               >
                 <item.icon className="w-5 h-5" />
@@ -157,157 +297,22 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
             ))}
           </div>
 
-          {/* Right side buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
-              className="p-3 rounded-lg hover:bg-muted transition-colors relative group"
-              title={language === 'fr' ? 'Switch to English' : 'Passer en Français'}
-            >
-              <Globe className="w-6 h-6 text-foreground" />
-              <span className="absolute -bottom-1 -right-1 text-[10px] font-bold bg-primary text-white rounded-full px-1">
-                {language.toUpperCase()}
-              </span>
-            </button>
-
-            <button
-              onClick={toggleTheme}
-              className="p-3 rounded-lg hover:bg-muted transition-colors"
-              title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            >
-              {theme === 'light' ? (
-                <Sun className="w-6 h-6 text-primary" />
-              ) : (
-                <Moon className="w-6 h-6 text-foreground" />
-              )}
-            </button>
-
-            <button
-              onClick={() => onNavigate('cart')}
-              className="relative p-3 rounded-lg hover:bg-muted transition-colors"
-            >
-              <ShoppingCart className="w-6 h-6 text-foreground" />
-              {cartItemsCount > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 bg-secondary text-secondary-foreground text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-lg"
-                >
-                  {cartItemsCount}
-                </motion.span>
-              )}
-            </button>
-
-            {/* Settings Button */}
-            <div className="relative">
+          {/* Mobile Navigation */}
+          <div className="md:hidden flex items-center justify-around pb-3 gap-1">
+            {navItems.map((item) => (
               <button
-                onClick={() => setShowSettings(!showSettings)}
-                className="p-3 rounded-lg hover:bg-muted transition-colors"
+                key={item.id}
+                onClick={() => onNavigate(item.id)}
+                className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all flex-1 ${currentPage === item.id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground hover:bg-muted'
+                  }`}
               >
-                <Settings className="w-6 h-6 text-foreground" />
+                <item.icon className="w-5 h-5" />
+                <span className="text-xs">{item.label}</span>
               </button>
-
-              {/* Settings Dropdown */}
-              <AnimatePresence>
-                {showSettings && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute right-0 mt-2 w-64 bg-card rounded-xl shadow-2xl border border-border overflow-hidden"
-                  >
-                    <div className="p-4 border-b border-border">
-                      <h3 className="font-medium mb-1">{t('settings')}</h3>
-                      <p className="text-xs text-muted-foreground">
-                        {t('language')} & {t('theme')}
-                      </p>
-                    </div>
-
-                    {/* Theme Toggle */}
-                    <div className="p-4 border-b border-border">
-                      <label className="text-sm mb-2 block">{t('theme')}</label>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            if (theme === 'dark') toggleTheme();
-                          }}
-                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'light'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted hover:bg-muted/80'
-                            }`}
-                        >
-                          <Sun className="w-4 h-4" />
-                          <span className="text-sm">{t('lightMode')}</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (theme === 'light') toggleTheme();
-                          }}
-                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'dark'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted hover:bg-muted/80'
-                            }`}
-                        >
-                          <Moon className="w-4 h-4" />
-                          <span className="text-sm">{t('darkMode')}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Language Toggle */}
-                    <div className="p-4">
-                      <label className="text-sm mb-2 block">{t('language')}</label>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => setLanguage('fr')}
-                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'fr'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted hover:bg-muted/80'
-                            }`}
-                        >
-                          <Globe className="w-4 h-4" />
-                          <span className="text-sm">Français</span>
-                        </button>
-                        <button
-                          onClick={() => setLanguage('en')}
-                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'en'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted hover:bg-muted/80'
-                            }`}
-                        >
-                          <Globe className="w-4 h-4" />
-                          <span className="text-sm">English</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Admin hint */}
-                    <div className="p-3 bg-muted/30 text-xs text-muted-foreground text-center">
-                      💡 {language === 'fr' ? 'Cliquez 7 fois sur le logo pour accéder à l\'admin' : 'Click the logo 7 times to access admin'}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            ))}
           </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-around pb-3 gap-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all flex-1 ${currentPage === item.id
-                ? 'bg-primary text-primary-foreground'
-                : 'text-foreground hover:bg-muted'
-                }`}
-            >
-              <item.icon className="w-5 h-5" />
-              <span className="text-xs">{item.label}</span>
-            </button>
-          ))}
         </div>
       </div>
 

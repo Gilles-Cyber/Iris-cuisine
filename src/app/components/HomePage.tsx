@@ -43,7 +43,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           alt="Restaurant intérieur"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        
+
         <div className="relative z-20 text-white text-center px-4 max-w-4xl">
           <motion.h1
             initial={{ y: 30, opacity: 0 }}
@@ -51,7 +51,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-7xl mb-6"
           >
-            Bienvenue chez <span className="text-secondary">IRISFOOD</span>
+            Bienvenue chez <span className="text-secondary">IRIS CUISINE</span>
           </motion.h1>
           <motion.p
             initial={{ y: 30, opacity: 0 }}
@@ -113,7 +113,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl mb-4">Pourquoi choisir IRISFOOD ?</h2>
+            <h2 className="text-4xl mb-4">Pourquoi choisir IRIS CUISINE ?</h2>
             <p className="text-muted-foreground text-lg">
               L'excellence à chaque étape de votre expérience
             </p>

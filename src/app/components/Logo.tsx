@@ -38,10 +38,10 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
             <stop offset="100%" stopColor="#c49464" />
           </linearGradient>
         </defs>
-        
+
         {/* Background circle */}
         <circle cx="50" cy="50" r="48" fill="url(#logoGradient)" />
-        
+
         {/* Decorative fork */}
         <path
           d="M 35 25 L 35 45 M 30 25 L 30 40 Q 30 45 35 45 M 40 25 L 40 40 Q 40 45 35 45"
@@ -50,7 +50,7 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
           strokeLinecap="round"
           fill="none"
         />
-        
+
         {/* Decorative knife/spoon */}
         <path
           d="M 65 25 L 65 75 M 60 25 Q 65 30 70 25"
@@ -59,15 +59,15 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
           strokeLinecap="round"
           fill="none"
         />
-        
+
         {/* Iris flower petals */}
         <ellipse cx="50" cy="55" rx="8" ry="12" fill="#ffffff" opacity="0.9" />
         <ellipse cx="50" cy="55" rx="8" ry="12" fill="#ffffff" opacity="0.9" transform="rotate(60 50 55)" />
         <ellipse cx="50" cy="55" rx="8" ry="12" fill="#ffffff" opacity="0.9" transform="rotate(120 50 55)" />
-        
+
         {/* Center circle */}
         <circle cx="50" cy="55" r="5" fill="url(#goldGradient)" />
-        
+
         {/* Leaves */}
         <path
           d="M 42 68 Q 38 72 40 76"
@@ -86,11 +86,11 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
           opacity="0.8"
         />
       </svg>
-      
+
       {showText && (
         <div className="flex flex-col leading-none">
           <span className={`${text} font-bold tracking-tight text-primary`}>
-            IRIS<span className="text-secondary">FOOD</span>
+            IRIS<span className="text-secondary">CUISINE</span>
           </span>
         </div>
       )}

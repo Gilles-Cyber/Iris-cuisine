@@ -13,7 +13,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <div className="max-w-7xl mx-auto">
                 <div className="grid md:grid-cols-4 gap-8 mb-8">
                     <div>
-                        <h3 className="text-xl mb-4 text-secondary">IRISFOOD</h3>
+                        <h3 className="text-xl mb-4 text-secondary">IRIS CUISINE</h3>
                         <p className="text-white/80 text-sm">
                             {t('gastronomicExcellence')}
                         </p>

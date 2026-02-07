@@ -50,7 +50,7 @@ const initialFooterInfo: FooterInfo = {
   address: '123 Avenue du Restaurant, Yaoundé, Cameroun',
   phone: '+237 6 XX XX XX XX',
   email: 'contact@irisfood.cm',
-  copyright: '2026 IRISFOOD. Tous droits réservés. Fait avec passion pour l\'excellence culinaire.'
+  copyright: '2026 IRIS CUISINE. Tous droits réservés. Fait avec passion pour l\'excellence culinaire.'
 }
 
 const initialCategories: Category[] = [
@@ -80,7 +80,7 @@ const translations = {
     satisfiedClients: 'Clients satisfaits',
     dishesOnMenu: 'Plats au menu',
     averageRating: 'Note moyenne',
-    whyChoose: 'Pourquoi choisir IRISFOOD ?',
+    whyChoose: 'Pourquoi choisir IRIS CUISINE ?',
     excellence: "L'excellence à chaque étape de votre expérience",
     gourmetCuisine: 'Cuisine Gastronomique',
     gourmetDesc: 'Des plats préparés par nos chefs étoilés avec des ingrédients de première qualité',
@@ -238,7 +238,7 @@ const translations = {
     satisfiedClients: 'Satisfied customers',
     dishesOnMenu: 'Dishes on menu',
     averageRating: 'Average rating',
-    whyChoose: 'Why choose IRISFOOD?',
+    whyChoose: 'Why choose IRIS CUISINE?',
     excellence: 'Excellence at every step of your experience',
     gourmetCuisine: 'Gourmet Cuisine',
     gourmetDesc: 'Dishes prepared by our Michelin-starred chefs with premium ingredients',
