@@ -1,4 +1,4 @@
-# 📝 Changelog - IRISFOOD v2.0
+# 📝 Changelog - IRIS CUISINE v2.0
 
 ## 🎉 Nouvelles Fonctionnalités Majeures
 

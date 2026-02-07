@@ -1,57 +1,84 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { ChefHat, Clock, Star, Award, MapPin, Phone } from 'lucide-react';
-import { motion } from 'motion/react';
+import {
+  ChefHat,
+  Clock,
+  Star,
+  Award,
+  MapPin,
+  Phone,
+  Home,
+  Utensils,
+  Calendar
+} from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { useApp, Page } from '../context/AppContext';
 
 interface HomePageProps {
-  onNavigate: (page: string) => void;
+  onNavigate: (page: Page) => void;
 }
 
 export function HomePage({ onNavigate }: HomePageProps) {
+  const { t } = useApp();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+
   const features = [
     {
       icon: ChefHat,
-      title: 'Cuisine Gastronomique',
-      description: 'Des plats préparés par nos chefs étoilés avec des ingrédients de première qualité',
+      title: t('gourmetCuisine'),
+      description: t('gourmetDesc'),
     },
     {
       icon: Clock,
-      title: 'Service Rapide',
-      description: 'Réservation en ligne facile et service attentionné',
+      title: t('fastService'),
+      description: t('fastServiceDesc'),
     },
     {
       icon: Award,
-      title: 'Récompensé',
-      description: 'Élu meilleur restaurant de la région 3 années consécutives',
+      title: t('awarded'),
+      description: t('awardedDesc'),
     },
   ];
 
   const stats = [
-    { number: '15+', label: 'Années d\'expérience' },
-    { number: '50K+', label: 'Clients satisfaits' },
-    { number: '200+', label: 'Plats au menu' },
-    { number: '4.9', label: 'Note moyenne' },
+    { number: '15+', label: t('yearsExperience') },
+    { number: '50K+', label: t('satisfiedClients') },
+    { number: '200+', label: t('dishesOnMenu') },
+    { number: '4.9', label: t('averageRating') },
   ];
 
   return (
-    <div className="min-h-screen">
+    <div ref={containerRef} className="min-h-screen pb-24 relative overflow-hidden">
       {/* Hero Section */}
       <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-transparent z-10" />
-        <ImageWithFallback
-          src="https://images.unsplash.com/photo-1768697358705-c1b60333da35?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjByZXN0YXVyYW50JTIwaW50ZXJpb3IlMjBlbGVnYW50fGVufDF8fHx8MTc3MDEzNDA2OXww&ixlib=rb-4.1.0&q=80&w=1080"
-          alt="Restaurant intérieur"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {/* Parallax Background */}
+        <motion.div
+          style={{ y: y1 }}
+          className="absolute inset-0 z-0"
+        >
+          <img
+            src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=2070"
+            alt="Hero Background"
+            className="w-full h-[120%] object-cover"
+          />
+        </motion.div>
 
-        <div className="relative z-20 text-white text-center px-4 max-w-4xl">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-transparent z-10" />
+
+        <motion.div
+          style={{ opacity }}
+          className="relative z-20 text-white text-center px-4 max-w-4xl"
+        >
           <motion.h1
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-7xl mb-6"
           >
-            Bienvenue chez <span className="text-secondary">IRIS CUISINE</span>
+            {t('welcomeTitle')} <span className="text-secondary">IRIS CUISINE</span>
           </motion.h1>
           <motion.p
             initial={{ y: 30, opacity: 0 }}
@@ -59,8 +86,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl md:text-2xl mb-8 text-white/90"
           >
-            Une expérience culinaire inoubliable où tradition et innovation se rencontrent
+            {t('welcomeSubtitle')}
           </motion.p>
+
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -71,16 +99,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onClick={() => onNavigate('menu')}
               className="px-8 py-4 bg-secondary text-secondary-foreground rounded-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all"
             >
-              Découvrir le Menu
+              {t('discoverMenu')}
             </button>
             <button
               onClick={() => onNavigate('reservation')}
               className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white/50 rounded-lg hover:bg-white/20 transition-all"
             >
-              Réserver une Table
+              {t('bookTable')}
             </button>
           </motion.div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Stats Section */}
@@ -113,9 +141,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl mb-4">Pourquoi choisir IRIS CUISINE ?</h2>
+            <h2 className="text-4xl mb-4">{t('whyChoose')}</h2>
             <p className="text-muted-foreground text-lg">
-              L'excellence à chaque étape de votre expérience
+              {t('excellence')}
             </p>
           </motion.div>
 
@@ -149,9 +177,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl mb-4">Notre Univers Culinaire</h2>
+            <h2 className="text-4xl mb-4">{t('culinaryUniverse')}</h2>
             <p className="text-muted-foreground text-lg">
-              Découvrez l'art de la gastronomie
+              {t('discoverArt')}
             </p>
           </motion.div>
 
@@ -164,11 +192,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
             >
               <ImageWithFallback
                 src="https://images.unsplash.com/photo-1755811248279-1ab13b7d4384?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb3VybWV0JTIwZm9vZCUyMHBsYXRpbmclMjBmaW5lJTIwZGluaW5nfGVufDF8fHx8MTc3MDIxNDU3NHww&ixlib=rb-4.1.0&q=80&w=1080"
-                alt="Plat gastronomique"
+                alt={t('culinaryCreations')}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                <h3 className="text-white text-2xl">Créations Culinaires</h3>
+                <h3 className="text-white text-2xl">{t('culinaryCreations')}</h3>
               </div>
             </motion.div>
 
@@ -180,11 +208,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
             >
               <ImageWithFallback
                 src="https://images.unsplash.com/photo-1512149519538-136d1b8c574a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjaGVmJTIwY29va2luZyUyMHByb2Zlc3Npb25hbCUyMGtpdGNoZW58ZW58MXx8fHwxNzcwMTE4OTc2fDA&ixlib=rb-4.1.0&q=80&w=1080"
-                alt="Chef en cuisine"
+                alt={t('passionateChefs')}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                <h3 className="text-white text-2xl">Nos Chefs Passionnés</h3>
+                <h3 className="text-white text-2xl">{t('passionateChefs')}</h3>
               </div>
             </motion.div>
           </div>
@@ -200,15 +228,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
             viewport={{ once: true }}
           >
             <Star className="w-16 h-16 mx-auto mb-6 text-secondary" />
-            <h2 className="text-4xl mb-6">Prêt pour une expérience inoubliable ?</h2>
+            <h2 className="text-4xl mb-6">{t('readyForExperience')}</h2>
             <p className="text-xl mb-8 text-white/90">
-              Réservez votre table dès maintenant et laissez-vous transporter
+              {t('bookNowDescription')}
             </p>
             <button
               onClick={() => onNavigate('reservation')}
               className="px-10 py-4 bg-secondary text-secondary-foreground rounded-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all"
             >
-              Réserver Maintenant
+              {t('reserveNow')}
             </button>
           </motion.div>
         </div>
@@ -220,22 +248,25 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <div>
               <MapPin className="w-8 h-8 mx-auto mb-3 text-primary" />
-              <h3 className="mb-2">Adresse</h3>
-              <p className="text-muted-foreground">123 Avenue Gourmet<br />75008 Paris, France</p>
+              <h3 className="mb-2">{t('addressLabel')}</h3>
+              <p className="text-muted-foreground">{t('addressLine1')}<br />{t('addressLine2')}</p>
             </div>
             <div>
               <Phone className="w-8 h-8 mx-auto mb-3 text-primary" />
-              <h3 className="mb-2">Téléphone</h3>
-              <p className="text-muted-foreground">+33 1 23 45 67 89</p>
+              <h3 className="mb-2">{t('phoneLabel')}</h3>
+              <p className="text-muted-foreground">{useApp().footerInfo.phone}</p>
             </div>
             <div>
               <Clock className="w-8 h-8 mx-auto mb-3 text-primary" />
-              <h3 className="mb-2">Horaires</h3>
-              <p className="text-muted-foreground">Lun-Dim: 12h-14h30, 19h-23h</p>
+              <h3 className="mb-2">{t('hoursLabel')}</h3>
+              <p className="text-muted-foreground">
+                {t('monSun')}: {t('lunchHours')}, {t('dinnerHours')}
+              </p>
             </div>
           </div>
         </div>
       </section>
+
     </div>
   );
 }

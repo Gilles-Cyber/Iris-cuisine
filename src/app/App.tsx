@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { SplashScreen } from './components/SplashScreen';
 import { Navigation } from './components/Navigation';
 import { HomePage } from './components/HomePage';
-import { MenuPage, MenuItem } from './components/MenuPage';
+import { MenuPage } from './components/MenuPage';
+import { MenuItem } from './data/menuItems';
 import { ReservationPage } from './components/ReservationPage';
 import { CartPage } from './components/CartPage';
 import { AdminPage } from './components/AdminPage';
-import { Footer } from './components/Footer';
+import { FloatingControls } from './components/FloatingControls';
 import { Toaster } from 'sonner';
-import { AppProvider } from './context/AppContext';
-
-type Page = 'home' | 'menu' | 'reservation' | 'cart' | 'admin';
+import { Footer } from './components/Footer';
+import { AppProvider, Page } from './context/AppContext';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface CartItem extends MenuItem {
   quantity: number;
@@ -32,11 +33,13 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
 
   // Load data from localStorage
   useEffect(() => {
     const savedCart = localStorage.getItem('irisfood_cart');
     const savedReservations = localStorage.getItem('irisfood_reservations');
+    const savedFavorites = localStorage.getItem('irisfood_favorites');
 
     if (savedCart) {
       try {
@@ -53,6 +56,14 @@ export default function App() {
         console.error('Error loading reservations:', e);
       }
     }
+
+    if (savedFavorites) {
+      try {
+        setFavorites(JSON.parse(savedFavorites));
+      } catch (e) {
+        console.error('Error loading favorites:', e);
+      }
+    }
   }, []);
 
   // Save cart to localStorage
@@ -64,6 +75,11 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('irisfood_reservations', JSON.stringify(reservations));
   }, [reservations]);
+
+  // Save favorites to localStorage
+  useEffect(() => {
+    localStorage.setItem('irisfood_favorites', JSON.stringify(favorites));
+  }, [favorites]);
 
   const handleAddToCart = (item: MenuItem) => {
     setCartItems((prev) => {
@@ -99,6 +115,14 @@ export default function App() {
     setReservations((prev) => [...prev, newReservation]);
   };
 
+  const handleToggleFavorite = (itemId: string) => {
+    setFavorites((prev) =>
+      prev.includes(itemId)
+        ? prev.filter((id) => id !== itemId)
+        : [...prev, itemId]
+    );
+  };
+
   const handleNavigate = (page: Page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -112,39 +136,55 @@ export default function App() {
 
   return (
     <AppProvider>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background pt-16 pb-24">
         <Navigation
           currentPage={currentPage}
           onNavigate={handleNavigate}
           cartItemsCount={totalCartItems}
         />
 
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+        <FloatingControls />
 
-        {currentPage === 'menu' && <MenuPage onAddToCart={handleAddToCart} />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentPage}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
 
-        {currentPage === 'reservation' && (
-          <ReservationPage
-            existingReservations={reservations}
-            onMakeReservation={handleMakeReservation}
-          />
-        )}
+            {currentPage === 'menu' && (
+              <MenuPage
+                onAddToCart={handleAddToCart}
+                favorites={favorites}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            )}
 
-        {currentPage === 'cart' && (
-          <CartPage
-            cartItems={cartItems}
-            onUpdateQuantity={handleUpdateQuantity}
-            onRemoveItem={handleRemoveItem}
-            onClearCart={handleClearCart}
-          />
-        )}
+            {currentPage === 'reservation' && (
+              <ReservationPage
+                existingReservations={reservations}
+                onMakeReservation={handleMakeReservation}
+              />
+            )}
 
-        {currentPage === 'admin' && (
-          <AdminPage
-            reservations={reservations}
-            cartHistory={[]}
-          />
-        )}
+            {currentPage === 'cart' && (
+              <CartPage
+                cartItems={cartItems}
+                onUpdateQuantity={handleUpdateQuantity}
+                onRemoveItem={handleRemoveItem}
+                onClearCart={handleClearCart}
+                onNavigate={handleNavigate}
+              />
+            )}
+
+            {currentPage === 'admin' && (
+              <AdminPage reservations={reservations} cartHistory={[]} />
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         {/* Toast notifications */}
         <Toaster

@@ -29,8 +29,8 @@ export function Footer({ onNavigate }: FooterProps) {
                     <div>
                         <h4 className="mb-4">{t('information')}</h4>
                         <ul className="space-y-2 text-sm text-white/80">
-                            <li>{footerInfo.address}</li>
-                            {/* If address contains commas, maybe split it? For now assume raw string */}
+                            <li>{t('addressLine1')}</li>
+                            <li>{t('addressLine2')}</li>
                             <li>{footerInfo.phone}</li>
                             <li>{footerInfo.email}</li>
                         </ul>
@@ -38,14 +38,14 @@ export function Footer({ onNavigate }: FooterProps) {
                     <div>
                         <h4 className="mb-4">{t('hours')}</h4>
                         <ul className="space-y-2 text-sm text-white/80">
-                            <li>Lundi - Dimanche</li>
-                            <li>12h00 - 14h30</li>
-                            <li>19h00 - 23h00</li>
+                            <li>{t('monSun')}</li>
+                            <li>{t('lunchHours')}</li>
+                            <li>{t('dinnerHours')}</li>
                         </ul>
                     </div>
                 </div>
                 <div className="border-t border-white/20 pt-8 text-center text-sm text-white/60">
-                    <p>&copy; {footerInfo.copyright}</p>
+                    <p>&copy; {new Date().getFullYear()} IRIS CUISINE. {t('allRightsReserved')}</p>
                 </div>
             </div>
         </footer>

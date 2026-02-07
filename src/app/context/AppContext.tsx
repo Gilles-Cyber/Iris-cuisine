@@ -2,8 +2,9 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { MenuItem, menuItems as initialMenuItems } from '../data/menuItems';
 import { TableData, tablesData as initialTablesData } from '../data/tables';
 
-type Language = 'fr' | 'en';
-type Theme = 'light' | 'dark';
+export type Language = 'fr' | 'en';
+export type Theme = 'light' | 'dark';
+export type Page = 'home' | 'menu' | 'reservation' | 'cart' | 'admin';
 
 interface AppContextType {
   language: Language;
@@ -93,11 +94,23 @@ const translations = {
     culinaryCreations: 'Créations Culinaires',
     passionateChefs: 'Nos Chefs Passionnés',
     readyForExperience: 'Prêt pour une expérience inoubliable ?',
-    bookNow: 'Réservez votre table dès maintenant et laissez-vous transporter',
-    reserveNow: 'Réserver Maintenant',
-    address: 'Adresse',
-    phone: 'Téléphone',
-    hours: 'Horaires',
+    bookNowDescription: 'Réservez votre table maintenant et profitez d\'une soirée inoubliable.',
+    reserveNow: 'Réserver maintenant',
+    addressLabel: 'Adresse',
+    addressLine1: '123 Avenue Gourmet',
+    addressLine2: 'Yaoundé, Cameroun',
+
+    // Admin
+    adminDashboard: 'Tableau de Bord Admin',
+    phoneLabel: 'Téléphone',
+    hoursLabel: 'Horaires',
+    monSun: 'Lundi - Dimanche',
+    lunchHours: '12h00 - 14h30',
+    dinnerHours: '19h00 - 23h00',
+    switchToDark: 'Passer au Mode Sombre',
+    switchToLight: 'Passer au Mode Clair',
+    switchToEnglish: 'Passer en Anglais',
+    switchToFrench: 'Passer en Français',
 
     // Menu Page
     ourMenu: 'Notre Menu',
@@ -165,6 +178,24 @@ const translations = {
     order: 'Commander',
     estimatedTotal: 'Total estimé',
     deliveryFeeCalculated: 'Frais de livraison calculés à l\'étape suivante',
+    fillRequiredFields: 'Veuillez remplir tous les champs obligatoires',
+    enterDeliveryAddress: 'Veuillez entrer votre adresse de livraison',
+    orderSuccess: 'Commande passée avec succès !',
+    totalAmount: 'Montant total',
+    thankYouOrder: 'Merci pour votre commande',
+    emailConfirmationSent: 'Vous recevrez une confirmation par email à',
+    selectDateError: 'Veuillez sélectionner une date',
+    selectTimeError: 'Veuillez sélectionner une heure',
+    selectTableError: 'Veuillez sélectionner une table',
+    tableAlreadyReserved: 'Cette table est déjà réservée pour ce créneau',
+    enterFullNameError: 'Veuillez entrer votre nom complet',
+    enterEmailError: 'Veuillez entrer une adresse email valide',
+    enterPhoneError: 'Veuillez entrer un numéro de téléphone valide',
+    fixFormErrors: 'Veuillez corriger les erreurs dans le formulaire',
+    at: 'à',
+    seats: 'places',
+    selectTime: 'Sélectionnez une heure',
+    orderConfirmedTitle: 'Commande Confirmée !',
 
     // Admin Page
     adminPanel: "Panneau d'Administration",
@@ -189,6 +220,7 @@ const translations = {
     dailyRevenue: 'Revenu du jour',
     menuManagement: 'Gestion du Menu',
     tableManagement: 'Gestion des Tables',
+    categoryManagement: 'Gestion des Catégories',
     addDish: 'Ajouter un plat',
     addTable: 'Ajouter une table',
     dishName: 'Nom du plat',
@@ -198,12 +230,26 @@ const translations = {
     editDish: 'Modifier le plat',
     deleteDish: 'Supprimer le plat',
     confirmDelete: 'Êtes-vous sûr de vouloir supprimer cet élément ?',
+    addCategory: 'Ajouter une catégorie',
+    nameFr: 'Nom (FR)',
+    nameEn: 'Name (EN)',
+    actions: 'Actions',
+    displayedDishes: 'plats affichés',
+    configuredTables: 'tables configurées',
+    editTable: 'Modifier la table',
+    saveChanges: 'Enregistrer',
+    footerSettings: 'Paramètres du Footer',
+    adminAccess: 'Accès Administrateur',
+    secretPassword: 'Veuillez entrer le mot de passe secret',
+    correctPassword: 'Se connecter',
+    wrongPassword: 'Mot de passe incorrect',
 
     // Footer
     gastronomicExcellence: "L'excellence gastronomique à portée de clic",
     navigation: 'Navigation',
     information: 'Informations',
     allRightsReserved: 'Tous droits réservés. Fait avec passion pour l\'excellence culinaire.',
+    hours: 'Horaires',
 
     // Common
     loading: 'Chargement...',
@@ -220,6 +266,39 @@ const translations = {
     theme: 'Thème',
     lightMode: 'Mode Clair',
     darkMode: 'Mode Sombre',
+    appearance: 'Apparence',
+
+    // Search & Filters
+    searchPlaceholder: 'Rechercher un plat...',
+    filters: 'Filtres',
+    sortBy: 'Trier par',
+    priceAsc: 'Prix croissant',
+    priceDesc: 'Prix décroissant',
+    nameAsc: 'Nom A-Z',
+    nameDesc: 'Nom Z-A',
+    noResults: 'Aucun résultat trouvé',
+    tryDifferentSearch: 'Essayez une autre recherche ou modifiez vos filtres',
+    all: 'Tout',
+    dietary: 'Régime alimentaire',
+    vegan: 'Végan',
+    glutenFree: 'Sans gluten',
+    priceRange: 'Gamme de prix',
+
+    // Favorites
+    favorites: 'Favoris',
+    addToFavorites: 'Ajouter aux favoris',
+    removeFromFavorites: 'Retirer des favoris',
+    noFavorites: 'Aucun favori pour le moment',
+    addFavoritesHint: 'Ajoutez vos plats préférés en cliquant sur le cœur',
+    showFavorites: 'Afficher les favoris',
+    favoritesOnly: 'Favoris uniquement',
+
+    // PWA
+    installApp: 'Installer l\'application',
+    offlineMode: 'Mode hors ligne',
+    updateAvailable: 'Mise à jour disponible',
+    reload: 'Recharger',
+    addToHomeScreen: 'Ajouter à l\'écran d\'accueil',
   },
   en: {
     // Navigation
@@ -251,11 +330,23 @@ const translations = {
     culinaryCreations: 'Culinary Creations',
     passionateChefs: 'Our Passionate Chefs',
     readyForExperience: 'Ready for an unforgettable experience?',
-    bookNow: 'Book your table now and let yourself be transported',
+    bookNowDescription: 'Book your table now and enjoy an unforgettable evening.',
     reserveNow: 'Reserve Now',
-    address: 'Address',
-    phone: 'Phone',
-    hours: 'Hours',
+    addressLabel: 'Address',
+    addressLine1: '123 Gourmet Avenue',
+    addressLine2: 'Yaounde, Cameroon',
+
+    // Admin
+    adminDashboard: 'Admin Dashboard',
+    phoneLabel: 'Phone',
+    hoursLabel: 'Hours',
+    monSun: 'Monday - Sunday',
+    lunchHours: '12:00 PM - 2:30 PM',
+    dinnerHours: '7:00 PM - 11:00 PM',
+    switchToDark: 'Switch to Dark Mode',
+    switchToLight: 'Switch to Light Mode',
+    switchToEnglish: 'Switch to English',
+    switchToFrench: 'Passer en Français',
 
     // Menu Page
     ourMenu: 'Our Menu',
@@ -323,6 +414,24 @@ const translations = {
     order: 'Order',
     estimatedTotal: 'Estimated total',
     deliveryFeeCalculated: 'Delivery fee calculated at next step',
+    fillRequiredFields: 'Please fill in all required fields',
+    enterDeliveryAddress: 'Please enter your delivery address',
+    orderSuccess: 'Order placed successfully!',
+    totalAmount: 'Total amount',
+    thankYouOrder: 'Thank you for your order',
+    emailConfirmationSent: 'You will receive a confirmation email at',
+    selectDateError: 'Please select a date',
+    selectTimeError: 'Please select a time',
+    selectTableError: 'Please select a table',
+    tableAlreadyReserved: 'This table is already reserved for this slot',
+    enterFullNameError: 'Please enter your full name',
+    enterEmailError: 'Please enter a valid email address',
+    enterPhoneError: 'Please enter a valid phone number',
+    fixFormErrors: 'Please fix the errors in the form',
+    at: 'at',
+    seats: 'seats',
+    selectTime: 'Select a time',
+    orderConfirmedTitle: 'Order Confirmed!',
 
     // Admin Page
     adminPanel: 'Administration Panel',
@@ -347,6 +456,7 @@ const translations = {
     dailyRevenue: 'Daily revenue',
     menuManagement: 'Menu Management',
     tableManagement: 'Table Management',
+    categoryManagement: 'Category Management',
     addDish: 'Add Dish',
     addTable: 'Add Table',
     dishName: 'Dish Name',
@@ -356,12 +466,26 @@ const translations = {
     editDish: 'Edit Dish',
     deleteDish: 'Delete Dish',
     confirmDelete: 'Are you sure you want to delete this item?',
+    addCategory: 'Add category',
+    nameFr: 'Name (FR)',
+    nameEn: 'Name (EN)',
+    actions: 'Actions',
+    displayedDishes: 'dishes displayed',
+    configuredTables: 'tables configured',
+    editTable: 'Edit table',
+    saveChanges: 'Save',
+    footerSettings: 'Footer Settings',
+    adminAccess: 'Admin Access',
+    secretPassword: 'Please enter the secret password',
+    correctPassword: 'Login',
+    wrongPassword: 'Incorrect password',
 
     // Footer
     gastronomicExcellence: 'Gastronomic excellence at your fingertips',
     navigation: 'Navigation',
     information: 'Information',
     allRightsReserved: 'All rights reserved. Made with passion for culinary excellence.',
+    hours: 'Hours',
 
     // Common
     loading: 'Loading...',
@@ -378,6 +502,39 @@ const translations = {
     theme: 'Theme',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',
+    appearance: 'Appearance',
+
+    // Search & Filters
+    searchPlaceholder: 'Search for a dish...',
+    filters: 'Filters',
+    sortBy: 'Sort by',
+    priceAsc: 'Price: Low to High',
+    priceDesc: 'Price: High to Low',
+    nameAsc: 'Name A-Z',
+    nameDesc: 'Name Z-A',
+    noResults: 'No results found',
+    tryDifferentSearch: 'Try a different search or modify your filters',
+    all: 'All',
+    dietary: 'Dietary',
+    vegan: 'Vegan',
+    glutenFree: 'Gluten Free',
+    priceRange: 'Price Range',
+
+    // Favorites
+    favorites: 'Favorites',
+    addToFavorites: 'Add to favorites',
+    removeFromFavorites: 'Remove from favorites',
+    noFavorites: 'No favorites yet',
+    addFavoritesHint: 'Add your favorite dishes by clicking the heart',
+    showFavorites: 'Show favorites',
+    favoritesOnly: 'Favorites only',
+
+    // PWA
+    installApp: 'Install App',
+    offlineMode: 'Offline Mode',
+    updateAvailable: 'Update Available',
+    reload: 'Reload',
+    addToHomeScreen: 'Add to Home Screen',
   },
 };
 
@@ -386,7 +543,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem('irisfood_language');
-    return (saved as Language) || 'fr';
+    return (saved as Language) || 'en';
   });
 
   const [theme, setTheme] = useState<Theme>(() => {

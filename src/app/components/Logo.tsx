@@ -90,7 +90,7 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
       {showText && (
         <div className="flex flex-col leading-none">
           <span className={`${text} font-bold tracking-tight text-primary`}>
-            IRIS<span className="text-secondary">CUISINE</span>
+            IRIS<span className="text-secondary"> CUISINE</span>
           </span>
         </div>
       )}

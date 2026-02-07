@@ -22,7 +22,7 @@ interface ReservationPageProps {
 }
 
 export function ReservationPage({ existingReservations, onMakeReservation }: ReservationPageProps) {
-  const { tables, t } = useApp();
+  const { tables, t, language } = useApp();
   const [formData, setFormData] = useState({
     date: '',
     time: '',
@@ -72,29 +72,29 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
     const newErrors: Record<string, string> = {};
 
     if (!formData.date) {
-      newErrors.date = 'Veuillez sélectionner une date';
+      newErrors.date = t('selectDateError');
     }
 
     if (!formData.time) {
-      newErrors.time = 'Veuillez sélectionner une heure';
+      newErrors.time = t('selectTimeError');
     }
 
     if (!formData.table) {
-      newErrors.table = 'Veuillez sélectionner une table';
+      newErrors.table = t('selectTableError');
     } else if (!isTableAvailable(formData.table, formData.date, formData.time)) {
-      newErrors.table = 'Cette table est déjà réservée pour ce créneau';
+      newErrors.table = t('tableAlreadyReserved');
     }
 
     if (!formData.name || formData.name.length < 2) {
-      newErrors.name = 'Veuillez entrer votre nom complet';
+      newErrors.name = t('enterFullNameError');
     }
 
     if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Veuillez entrer une adresse email valide';
+      newErrors.email = t('enterEmailError');
     }
 
     if (!formData.phone || !/^[\d\s+()-]{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Veuillez entrer un numéro de téléphone valide';
+      newErrors.phone = t('enterPhoneError');
     }
 
     setErrors(newErrors);
@@ -105,7 +105,7 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
     e.preventDefault();
 
     if (!validateForm()) {
-      toast.error('Veuillez corriger les erreurs dans le formulaire');
+      toast.error(t('fixFormErrors'));
       return;
     }
 
@@ -121,8 +121,8 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
       phone: formData.phone,
     });
 
-    toast.success('Réservation confirmée !', {
-      description: `${selectedTable?.name} - ${formData.date} à ${formData.time}`,
+    toast.success(t('reservationConfirmed'), {
+      description: `${selectedTable?.name} - ${formData.date} ${t('at')} ${formData.time}`,
       duration: 4000,
     });
 
@@ -217,7 +217,7 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
                 className={`w-full px-4 py-3 bg-input-background rounded-lg border ${errors.time ? 'border-destructive' : 'border-border'
                   } focus:outline-none focus:ring-2 focus:ring-primary`}
               >
-                <option value="">Sélectionnez une heure</option>
+                <option value="">{t('selectTime')}</option>
                 {timeSlots.map((slot) => (
                   <option key={slot} value={slot}>
                     {slot}
@@ -247,7 +247,7 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((num) => (
                   <option key={num} value={num}>
-                    {num} {num === 1 ? 'personne' : 'personnes'}
+                    {num} {num === 1 ? t('person') : t('persons')}
                   </option>
                 ))}
               </select>
@@ -279,7 +279,7 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
                   <optgroup key={zone} label={zone}>
                     {zoneTables.map((table) => (
                       <option key={table.id} value={table.id}>
-                        {table.name} - {table.capacity} places
+                        {table.name} - {table.capacity} {t('seats')}
                       </option>
                     ))}
                   </optgroup>
@@ -450,10 +450,10 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
                       }}
                       disabled={!isSelectable}
                       className={`relative flex flex-col rounded-xl border-2 transition-all overflow-hidden group text-left ${isSelected
-                          ? 'border-primary ring-2 ring-primary ring-offset-2'
-                          : isSelectable
-                            ? 'border-border hover:border-primary hover:shadow-lg'
-                            : 'border-border bg-muted/30 opacity-60 cursor-not-allowed'
+                        ? 'border-primary ring-2 ring-primary ring-offset-2'
+                        : isSelectable
+                          ? 'border-border hover:border-primary hover:shadow-lg'
+                          : 'border-border bg-muted/30 opacity-60 cursor-not-allowed'
                         }`}
                     >
                       {/* Image Header */}
@@ -465,8 +465,8 @@ export function ReservationPage({ existingReservations, onMakeReservation }: Res
                         />
                         <div className="absolute top-2 right-2">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium shadow-sm backdrop-blur-md ${isAvailable
-                              ? 'bg-green-500/90 text-white'
-                              : 'bg-red-500/90 text-white'
+                            ? 'bg-green-500/90 text-white'
+                            : 'bg-red-500/90 text-white'
                             }`}>
                             {isAvailable ? t('available') : t('reserved')}
                           </span>

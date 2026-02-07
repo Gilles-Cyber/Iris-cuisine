@@ -60,7 +60,8 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
     deleteTable,
     t,
     footerInfo,
-    updateFooterInfo
+    updateFooterInfo,
+    language
   } = useApp();
 
   const [selectedTab, setSelectedTab] = useState<'dashboard' | 'reservations' | 'orders' | 'menu' | 'categories' | 'tables' | 'settings'>('dashboard');
@@ -74,7 +75,6 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
   const handleFooterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateFooterInfo(footerForm);
-    // Visual feedback could be added here
   };
   const [expandedReservation, setExpandedReservation] = useState<string | null>(null);
 
@@ -105,11 +105,11 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
   const popularItems = menuItems.filter(item => item.popular).slice(0, 5);
 
   const recentActivity = [
-    { type: 'order', message: 'Nouvelle commande - Table 5', time: '5 min', amount: 125.50 },
-    { type: 'reservation', message: 'Réservation confirmée - 4 personnes', time: '12 min', amount: null },
-    { type: 'order', message: 'Commande livrée - Jean Dupont', time: '23 min', amount: 78.90 },
-    { type: 'reservation', message: 'Réservation - Table VIP 6', time: '35 min', amount: null },
-    { type: 'order', message: 'Nouvelle commande - Marie Martin', time: '1h 2min', amount: 234.20 },
+    { type: 'order', message: language === 'fr' ? 'Nouvelle commande - Table 5' : 'New order - Table 5', time: '5 min', amount: 125.50 },
+    { type: 'reservation', message: language === 'fr' ? 'Réservation confirmée - 4 personnes' : 'Reservation confirmed - 4 guests', time: '12 min', amount: null },
+    { type: 'order', message: language === 'fr' ? 'Commande livrée - Jean Dupont' : 'Order delivered - John Doe', time: '23 min', amount: 78.90 },
+    { type: 'reservation', message: language === 'fr' ? 'Réservation - Table VIP 6' : 'Reservation - VIP Table 6', time: '35 min', amount: null },
+    { type: 'order', message: language === 'fr' ? 'Nouvelle commande - Marie Martin' : 'New order - Jane Smith', time: '1h 2min', amount: 234.20 },
   ];
 
   const upcomingReservations = reservations
@@ -175,21 +175,21 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
           <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-xl font-bold">Ajouter une catégorie</h3>
+            <h3 className="text-xl font-bold">{t('addCategory')}</h3>
             <button onClick={() => setIsCategoryModalOpen(false)}><X /></button>
           </div>
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Nom (FR)</label>
+              <label className="block text-sm font-medium mb-1">{t('nameFr')}</label>
               <input required className="w-full p-2 border rounded" value={newCategory.fr} onChange={e => setNewCategory({ ...newCategory, fr: e.target.value })} />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Name (EN)</label>
+              <label className="block text-sm font-medium mb-1">{t('nameEn')}</label>
               <input required className="w-full p-2 border rounded" value={newCategory.en} onChange={e => setNewCategory({ ...newCategory, en: e.target.value })} />
             </div>
             <div className="pt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setIsCategoryModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">Annuler</button>
-              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">Ajouter</button>
+              <button type="button" onClick={() => setIsCategoryModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">{t('cancel')}</button>
+              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">{t('add')}</button>
             </div>
           </form>
         </div>
@@ -231,51 +231,51 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-xl font-bold">{editingMenuItem ? 'Modifier le plat' : 'Ajouter un plat'}</h3>
+            <h3 className="text-xl font-bold">{editingMenuItem ? t('editDish') : t('addDish')}</h3>
             <button onClick={() => setIsMenuModalOpen(false)}><X /></button>
           </div>
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Nom (FR)</label>
+                <label className="block text-sm font-medium mb-1">{t('nameFr')}</label>
                 <input required className="w-full p-2 border rounded" value={formData.name?.fr} onChange={e => setFormData({ ...formData, name: { ...formData.name!, fr: e.target.value } })} />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Name (EN)</label>
+                <label className="block text-sm font-medium mb-1">{t('nameEn')}</label>
                 <input required className="w-full p-2 border rounded" value={formData.name?.en} onChange={e => setFormData({ ...formData, name: { ...formData.name!, en: e.target.value } })} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Description (FR)</label>
+                <label className="block text-sm font-medium mb-1">{t('description')} (FR)</label>
                 <textarea required className="w-full p-2 border rounded" value={formData.description?.fr} onChange={e => setFormData({ ...formData, description: { ...formData.description!, fr: e.target.value } })} />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Description (EN)</label>
+                <label className="block text-sm font-medium mb-1">{t('description')} (EN)</label>
                 <textarea required className="w-full p-2 border rounded" value={formData.description?.en} onChange={e => setFormData({ ...formData, description: { ...formData.description!, en: e.target.value } })} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Prix (FCFA)</label>
+                <label className="block text-sm font-medium mb-1">{t('price')} (FCFA)</label>
                 <input type="number" required className="w-full p-2 border rounded" value={formData.price} onChange={e => setFormData({ ...formData, price: parseInt(e.target.value) })} />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Catégorie</label>
+                <label className="block text-sm font-medium mb-1">{t('category')}</label>
                 <select
                   className="w-full p-2 border rounded"
                   value={categories.find(c => c.name.fr === formData.category?.fr && c.name.en === formData.category?.en)?.id}
                   onChange={(e) => handleCategoryChange(e.target.value)}
                 >
                   {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name.fr} / {cat.name.en}</option>
+                    <option key={cat.id} value={cat.id}>{cat.name[language]}</option>
                   ))}
                 </select>
               </div>
             </div>
             <div className="col-span-2">
               <ImagePicker
-                label="Image"
+                label={t('image')}
                 value={formData.image || ''}
                 onChange={(base64) => setFormData({ ...formData, image: base64 })}
               />
@@ -284,21 +284,21 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             <div className="flex gap-4">
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={formData.popular} onChange={e => setFormData({ ...formData, popular: e.target.checked })} />
-                Populaire
+                {t('popular')}
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={formData.spicy} onChange={e => setFormData({ ...formData, spicy: e.target.checked })} />
-                Épicé
+                {t('spicy')}
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={formData.vegetarian} onChange={e => setFormData({ ...formData, vegetarian: e.target.checked })} />
-                Végétarien
+                {t('vegetarian')}
               </label>
             </div>
 
             <div className="pt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setIsMenuModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">Annuler</button>
-              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">Enregistrer</button>
+              <button type="button" onClick={() => setIsMenuModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">{t('cancel')}</button>
+              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">{t('save')}</button>
             </div>
           </form>
         </div>
@@ -332,7 +332,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
           <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-xl font-bold">{editingTable ? 'Modifier la table' : 'Ajouter une table'}</h3>
+            <h3 className="text-xl font-bold">{editingTable ? t('editTable') : t('addTable')}</h3>
             <button onClick={() => setIsTableModalOpen(false)}><X /></button>
           </div>
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -342,11 +342,11 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Nom</label>
+                <label className="block text-sm font-medium mb-1">{t('fullName')}</label>
                 <input required className="w-full p-2 border rounded" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Capacité</label>
+                <label className="block text-sm font-medium mb-1">{t('numberOfGuests')}</label>
                 <input type="number" required className="w-full p-2 border rounded" value={formData.capacity} onChange={e => setFormData({ ...formData, capacity: parseInt(e.target.value) })} />
               </div>
             </div>
@@ -356,23 +356,23 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             </div>
             <div>
               <ImagePicker
-                label="Image de la table"
+                label={t('image')}
                 value={formData.image || ''}
                 onChange={(base64) => setFormData({ ...formData, image: base64 })}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Description (FR)</label>
+              <label className="block text-sm font-medium mb-1">{t('description')} (FR)</label>
               <textarea required className="w-full p-2 border rounded" value={formData.description?.fr} onChange={e => setFormData({ ...formData, description: { ...formData.description!, fr: e.target.value } })} />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Description (EN)</label>
+              <label className="block text-sm font-medium mb-1">{t('description')} (EN)</label>
               <textarea required className="w-full p-2 border rounded" value={formData.description?.en} onChange={e => setFormData({ ...formData, description: { ...formData.description!, en: e.target.value } })} />
             </div>
 
             <div className="pt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setIsTableModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">Annuler</button>
-              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">Enregistrer</button>
+              <button type="button" onClick={() => setIsTableModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">{t('cancel')}</button>
+              <button type="submit" className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/90">{t('save')}</button>
             </div>
           </form>
         </div>
@@ -384,6 +384,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
     <div className="min-h-screen pb-12">
       {isMenuModalOpen && <MenuModal />}
       {isTableModalOpen && <TableModal />}
+      {isCategoryModalOpen && <CategoryModal />}
 
       {/* Header */}
       <div className="bg-gradient-to-r from-primary to-accent text-white py-16 px-4">
@@ -449,7 +450,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
               : 'hover:bg-muted'
               }`}
           >
-            Categories
+            {t('categoryManagement')}
           </button>
           <button
             onClick={() => setSelectedTab('tables')}
@@ -524,9 +525,9 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                           {index + 1}
                         </div>
                         <div>
-                          <div className="font-medium">{item.name.fr}</div>
+                          <div className="font-medium">{item.name[language]}</div>
                           <div className="text-sm text-muted-foreground">
-                            {item.category.fr}
+                            {item.category[language]}
                           </div>
                         </div>
                       </div>
@@ -555,7 +556,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                         }`} />
                       <div className="flex-1">
                         <div className="text-sm">{activity.message}</div>
-                        <div className="text-xs text-muted-foreground">Il y a {activity.time}</div>
+                        <div className="text-xs text-muted-foreground">{language === 'fr' ? 'Il y a' : 'Ago'} {activity.time}</div>
                       </div>
                       {activity.amount && (
                         <div className="text-sm text-primary">{activity.amount.toLocaleString()} FCFA</div>
@@ -571,13 +572,13 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
         {selectedTab === 'categories' && (
           <div className="bg-card rounded-xl shadow-lg p-6 border border-border">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl">Gestion des Catégories</h2>
+              <h2 className="text-2xl">{t('categoryManagement')}</h2>
               <button
                 onClick={() => setIsCategoryModalOpen(true)}
                 className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-md"
               >
                 <Plus className="w-5 h-5" />
-                Ajouter une catégorie
+                {t('addCategory')}
               </button>
             </div>
 
@@ -585,9 +586,9 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-4 px-4">Nom (FR)</th>
-                    <th className="text-left py-4 px-4">Name (EN)</th>
-                    <th className="text-right py-4 px-4">Actions</th>
+                    <th className="text-left py-4 px-4">{t('nameFr')}</th>
+                    <th className="text-left py-4 px-4">{t('nameEn')}</th>
+                    <th className="text-right py-4 px-4">{t('actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -621,7 +622,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             <div className="p-6 border-b border-border">
               <h2 className="text-2xl">{t('upcomingReservations')}</h2>
               <p className="text-muted-foreground mt-1">
-                {upcomingReservations.length} réservation(s) programmée(s)
+                {upcomingReservations.length} {upcomingReservations.length === 1 ? t('reservation') : t('reservations')}
               </p>
             </div>
             <div className="divide-y divide-border">
@@ -655,7 +656,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {new Date(reservation.date).toLocaleDateString('fr-FR', {
+                            {new Date(reservation.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', {
                               weekday: 'long',
                               year: 'numeric',
                               month: 'long',
@@ -668,7 +669,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                           </span>
                           <span className="flex items-center gap-1">
                             <Users className="w-4 h-4" />
-                            {reservation.guests} {reservation.guests === 1 ? 'personne' : 'personnes'}
+                            {reservation.guests} {reservation.guests === 1 ? t('person') : t('persons')}
                           </span>
                         </div>
                       </div>
@@ -689,11 +690,11 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                         className="mt-4 pt-4 border-t border-border grid sm:grid-cols-2 gap-4"
                       >
                         <div>
-                          <div className="text-sm text-muted-foreground mb-1">Email</div>
+                          <div className="text-sm text-muted-foreground mb-1">{t('email')}</div>
                           <div className="text-sm">{reservation.email}</div>
                         </div>
                         <div>
-                          <div className="text-sm text-muted-foreground mb-1">Téléphone</div>
+                          <div className="text-sm text-muted-foreground mb-1">{t('phone')}</div>
                           <div className="text-sm">{reservation.phone}</div>
                         </div>
                       </motion.div>
@@ -736,7 +737,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             <div className="flex justify-between items-center mb-6">
               <div>
                 <h2 className="text-2xl font-semibold mb-1">{t('menuManagement')}</h2>
-                <p className="text-muted-foreground">{menuItems.length} plats affichés</p>
+                <p className="text-muted-foreground">{menuItems.length} {t('displayedDishes')}</p>
               </div>
               <button
                 onClick={() => { setEditingMenuItem(null); setIsMenuModalOpen(true); }}
@@ -757,7 +758,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                     className="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow bg-white flex flex-col"
                   >
                     <div className="h-40 overflow-hidden relative group">
-                      <img src={item.image} alt={item.name.fr} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                      <img src={item.image} alt={item.name[language]} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
                       <div className="absolute top-2 right-2 flex gap-1">
                         <button onClick={() => { setEditingMenuItem(item); setIsMenuModalOpen(true); }} className="p-2 bg-white/90 rounded-full hover:bg-white shadow">
                           <Edit2 className="w-4 h-4 text-blue-600" />
@@ -770,16 +771,16 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
                     <div className="p-4 flex-1 flex flex-col">
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <h3 className="font-bold text-lg">{item.name.fr}</h3>
-                          <p className="text-sm text-muted-foreground">{item.category.fr}</p>
+                          <h3 className="font-bold text-lg">{item.name[language]}</h3>
+                          <p className="text-sm text-muted-foreground">{item.category[language]}</p>
                         </div>
                         <span className="font-bold text-primary">{item.price} XAF</span>
                       </div>
-                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{item.description.fr}</p>
+                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{item.description[language]}</p>
                       <div className="mt-auto flex gap-2">
-                        {item.popular && <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">Populaire</span>}
-                        {item.spicy && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Épicé</span>}
-                        {item.vegetarian && <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Végétarien</span>}
+                        {item.popular && <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">{t('popular')}</span>}
+                        {item.spicy && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">{t('spicy')}</span>}
+                        {item.vegetarian && <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">{t('vegetarian')}</span>}
                       </div>
                     </div>
                   </motion.div>
@@ -795,7 +796,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
             <div className="flex justify-between items-center mb-6">
               <div>
                 <h2 className="text-2xl font-semibold mb-1">{t('tableManagement')}</h2>
-                <p className="text-muted-foreground">{tables.length} tables configurées</p>
+                <p className="text-muted-foreground">{tables.length} {t('configuredTables')}</p>
               </div>
               <button
                 onClick={() => { setEditingTable(null); setIsTableModalOpen(true); }}
@@ -857,12 +858,12 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
         <div className="bg-card rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
           <div className="flex items-center gap-3 mb-6">
             <Settings className="w-8 h-8 text-primary" />
-            <h2 className="text-2xl font-semibold">{t('settings')} - Footer</h2>
+            <h2 className="text-2xl font-semibold">{t('footerSettings')}</h2>
           </div>
 
           <form onSubmit={handleFooterSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-1">{t('address')}</label>
+              <label className="block text-sm font-medium mb-1">{t('addressLabel')}</label>
               <input
                 type="text"
                 required
@@ -872,7 +873,7 @@ export function AdminPage({ reservations, cartHistory }: AdminPageProps) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">{t('phone')}</label>
+              <label className="block text-sm font-medium mb-1">{t('phoneLabel')}</label>
               <input
                 type="text"
                 required

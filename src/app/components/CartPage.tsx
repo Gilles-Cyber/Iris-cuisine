@@ -4,7 +4,7 @@ import { ImageWithFallback } from './figma/ImageWithFallback';
 import { Minus, Plus, Trash2, ShoppingBag, CreditCard, Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { useApp } from '../context/AppContext';
+import { useApp, Page } from '../context/AppContext';
 import { euroToFCFA } from '../utils/currency';
 
 interface CartItem extends MenuItem {
@@ -16,9 +16,10 @@ interface CartPageProps {
   onUpdateQuantity: (id: string, quantity: number) => void;
   onRemoveItem: (id: string) => void;
   onClearCart: () => void;
+  onNavigate: (page: Page) => void;
 }
 
-export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart }: CartPageProps) {
+export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart, onNavigate }: CartPageProps) {
   const { language, t } = useApp();
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -40,23 +41,23 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
     e.preventDefault();
 
     if (cartItems.length === 0) {
-      toast.error('Votre panier est vide');
+      toast.error(t('emptyCart'));
       return;
     }
 
     if (!customerInfo.name || !customerInfo.email || !customerInfo.phone) {
-      toast.error('Veuillez remplir tous les champs obligatoires');
+      toast.error(t('fillRequiredFields'));
       return;
     }
 
     if (customerInfo.deliveryType === 'delivery' && !customerInfo.address) {
-      toast.error('Veuillez entrer votre adresse de livraison');
+      toast.error(t('enterDeliveryAddress'));
       return;
     }
 
     setOrderPlaced(true);
-    toast.success('Commande passée avec succès !', {
-      description: `Montant total: ${total.toLocaleString()} FCFA`,
+    toast.success(t('orderSuccess'), {
+      description: `${t('totalAmount')}: ${total.toLocaleString()} FCFA`,
       duration: 5000,
     });
 
@@ -92,12 +93,12 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
           >
             <Check className="w-12 h-12 text-accent-foreground" />
           </motion.div>
-          <h2 className="text-3xl mb-4">Commande Confirmée !</h2>
+          <h2 className="text-3xl mb-4">{t('orderConfirmedTitle')}</h2>
           <p className="text-muted-foreground mb-2">
-            Merci {customerInfo.name} pour votre commande
+            {t('thankYouOrder')} {customerInfo.name}
           </p>
           <p className="text-muted-foreground mb-6">
-            Vous recevrez une confirmation par email à {customerInfo.email}
+            {t('emailConfirmationSent')} {customerInfo.email}
           </p>
           <div className="bg-muted/50 rounded-lg p-4">
             <p className="text-sm text-muted-foreground">
@@ -121,6 +122,12 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
           <p className="text-muted-foreground mb-8">
             {t('discoverOurMenu')}
           </p>
+          <button
+            onClick={() => onNavigate('menu')}
+            className="px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-accent transition-colors shadow-lg"
+          >
+            {t('browseMenu')}
+          </button>
         </div>
       </div>
     );
@@ -129,7 +136,6 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
   if (isOrdering) {
     return (
       <div className="min-h-screen pb-12">
-        {/* Header */}
         <div className="bg-gradient-to-r from-primary to-accent text-white py-16 px-4">
           <div className="max-w-7xl mx-auto text-center">
             <h1 className="text-5xl mb-4">{t('finalizeOrder')}</h1>
@@ -142,9 +148,8 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
         <div className="max-w-5xl mx-auto px-4 -mt-8">
           <form onSubmit={handlePlaceOrder} className="bg-card rounded-xl shadow-xl p-8">
             <div className="grid md:grid-cols-2 gap-6 mb-8">
-              {/* Delivery Type */}
               <div className="md:col-span-2">
-                <label className="mb-3 block">Type de commande *</label>
+                <label className="mb-3 block">{t('orderType')} *</label>
                 <div className="grid grid-cols-2 gap-4">
                   <button
                     type="button"
@@ -157,7 +162,7 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
                     <div className="text-center">
                       <div className="text-lg mb-1">🚗 {t('delivery')}</div>
                       <div className="text-sm text-muted-foreground">
-                        Frais: {deliveryFee.toLocaleString()} FCFA
+                        {t('deliveryFee')}: {deliveryFee.toLocaleString()} FCFA
                       </div>
                     </div>
                   </button>
@@ -179,9 +184,8 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
                 </div>
               </div>
 
-              {/* Name */}
               <div>
-                <label className="mb-2 block">Nom complet *</label>
+                <label className="mb-2 block">{t('fullName')} *</label>
                 <input
                   type="text"
                   value={customerInfo.name}
@@ -192,9 +196,8 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
                 />
               </div>
 
-              {/* Email */}
               <div>
-                <label className="mb-2 block">Email *</label>
+                <label className="mb-2 block">{t('email')} *</label>
                 <input
                   type="email"
                   value={customerInfo.email}
@@ -205,50 +208,46 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
                 />
               </div>
 
-              {/* Phone */}
               <div>
-                <label className="mb-2 block">Téléphone *</label>
+                <label className="mb-2 block">{t('phone')} *</label>
                 <input
                   type="tel"
                   value={customerInfo.phone}
                   onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
                   required
-                  placeholder="+33 6 12 34 56 78"
+                  placeholder="+237 6 XX XX XX XX"
                   className="w-full px-4 py-3 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              {/* Address */}
               {customerInfo.deliveryType === 'delivery' && (
                 <div>
-                  <label className="mb-2 block">Adresse de livraison *</label>
+                  <label className="mb-2 block">{t('deliveryAddress')} *</label>
                   <input
                     type="text"
                     value={customerInfo.address}
                     onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
                     required={customerInfo.deliveryType === 'delivery'}
-                    placeholder="123 Rue de la Paix, 75001 Paris"
+                    placeholder="Quartier, Rue, Ville"
                     className="w-full px-4 py-3 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               )}
 
-              {/* Notes */}
               <div className="md:col-span-2">
-                <label className="mb-2 block">Instructions spéciales (optionnel)</label>
+                <label className="mb-2 block">{t('specialInstructions')}</label>
                 <textarea
                   value={customerInfo.notes}
                   onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
                   rows={3}
-                  placeholder="Allergies, préférences, instructions de livraison..."
+                  placeholder={t('specialInstructionsPlaceholder')}
                   className="w-full px-4 py-3 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                 />
               </div>
             </div>
 
-            {/* Order Summary */}
             <div className="bg-muted/30 rounded-lg p-6 mb-6">
-              <h3 className="text-xl mb-4">Récapitulatif</h3>
+              <h3 className="text-xl mb-4">{t('orderSummary')}</h3>
               <div className="space-y-2 mb-4">
                 {cartItems.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
@@ -281,7 +280,6 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
               </div>
             </div>
 
-            {/* Buttons */}
             <div className="flex gap-4">
               <button
                 type="button"
@@ -306,7 +304,6 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
 
   return (
     <div className="min-h-screen pb-12">
-      {/* Header */}
       <div className="bg-gradient-to-r from-primary to-accent text-white py-16 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-5xl mb-4">{t('yourCart')}</h1>
@@ -318,7 +315,6 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
 
       <div className="max-w-5xl mx-auto px-4 -mt-8">
         <div className="bg-card rounded-xl shadow-xl overflow-hidden">
-          {/* Cart Items */}
           <div className="divide-y divide-border">
             {cartItems.map((item, index) => (
               <motion.div
@@ -365,7 +361,7 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
                   <button
                     onClick={() => {
                       onRemoveItem(item.id);
-                      toast.success('Article retiré du panier');
+                      toast.success(t('itemRemoved'));
                     }}
                     className="p-2 text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
                   >
@@ -379,7 +375,6 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
             ))}
           </div>
 
-          {/* Summary */}
           <div className="bg-muted/30 p-6 border-t border-border">
             <div className="space-y-3 mb-6">
               <div className="flex justify-between text-lg">
@@ -400,7 +395,7 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
               <button
                 onClick={() => {
                   onClearCart();
-                  toast.success('Panier vidé');
+                  toast.success(t('cartCleared'));
                 }}
                 className="px-6 py-3 border-2 border-border rounded-lg hover:bg-muted transition-colors"
               >

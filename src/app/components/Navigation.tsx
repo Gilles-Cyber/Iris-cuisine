@@ -1,31 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+// Force HMR update for Navigation Layout
 import { Logo } from './Logo';
-import { ShoppingCart, Calendar, Home, UtensilsCrossed, Settings, Sun, Moon, Globe } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { ShoppingCart, Calendar, Home, UtensilsCrossed, Settings, Sun, Moon, Globe, MoreHorizontal } from 'lucide-react';
+import { useApp, Page } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface NavigationProps {
-  currentPage: string;
-  onNavigate: (page: string) => void;
+  currentPage: Page;
+  onNavigate: (page: Page) => void;
   cartItemsCount: number;
 }
 
 export function Navigation({ currentPage, onNavigate, cartItemsCount }: NavigationProps) {
-  const { language, setLanguage, theme, toggleTheme, t } = useApp();
+  const { language, setLanguage, theme, setTheme, toggleTheme, t } = useApp();
   const [showSettings, setShowSettings] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
   const [clickTimer, setClickTimer] = useState<NodeJS.Timeout | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [password, setPassword] = useState('');
 
-  const navItems = [
+  const navItems: { id: Page; label: string; icon: any }[] = [
     { id: 'home', label: t('home'), icon: Home },
     { id: 'menu', label: t('menu'), icon: UtensilsCrossed },
     { id: 'reservation', label: t('reservation'), icon: Calendar },
   ];
 
   const handleLogoClick = () => {
-    // Clear existing timer
     if (clickTimer) {
       clearTimeout(clickTimer);
     }
@@ -34,16 +34,9 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
     setLogoClicks(newClicks);
 
     if (newClicks === 7) {
-      // Show password prompt
       setShowAuthModal(true);
       setLogoClicks(0);
     } else {
-      // Navigate to home on single click
-      if (newClicks === 1) {
-        onNavigate('home');
-      }
-
-      // Reset counter after 2 seconds
       const timer = setTimeout(() => {
         setLogoClicks(0);
       }, 2000);
@@ -58,14 +51,126 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
       setShowAuthModal(false);
       setPassword('');
     } else {
-      alert('Mot de passe incorrect');
+      alert(t('wrongPassword'));
       setPassword('');
     }
   };
 
   return (
-    <nav className="sticky top-0 z-40 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm">
-      {/* Auth Modal */}
+    <>
+      {/* Top Branding Bar */}
+      <nav className="fixed top-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-md border-b border-border py-3 px-4 flex justify-between items-center md:px-8">
+        <button
+          onClick={handleLogoClick}
+          className="hover:opacity-80 transition-opacity relative group"
+        >
+          <Logo size="sm" />
+          {logoClicks > 0 && logoClicks < 7 && (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs"
+            >
+              {logoClicks}
+            </motion.div>
+          )}
+        </button>
+
+        {/* Contact/Info could go here for desktop */}
+        {/* Top Right Actions */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => onNavigate('cart')}
+            className={`relative p-2 rounded-full transition-colors ${currentPage === 'cart'
+              ? 'bg-primary/10 text-primary'
+              : 'hover:bg-muted text-muted-foreground'
+              }`}
+          >
+            <ShoppingCart className="w-6 h-6" />
+            {cartItemsCount > 0 && (
+              <motion.span
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className="absolute -top-1 -right-1 bg-secondary text-secondary-foreground text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg border-2 border-card"
+              >
+                {cartItemsCount}
+              </motion.span>
+            )}
+          </button>
+
+          <div className="relative">
+            <button
+              onClick={() => setShowSettings(!showSettings)}
+              className={`p-2 rounded-full transition-colors ${showSettings
+                ? 'bg-primary/10 text-primary'
+                : 'hover:bg-muted text-muted-foreground'
+                }`}
+            >
+              <Settings className={`w-6 h-6 transition-transform ${showSettings ? 'rotate-90' : ''}`} />
+            </button>
+
+            <AnimatePresence>
+              {showSettings && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                  className="absolute top-full right-0 mt-2 w-72 bg-card rounded-2xl shadow-2xl border border-border overflow-hidden z-[60] p-4"
+                >
+                  <div className="mb-4">
+                    <h3 className="font-bold text-sm text-muted-foreground uppercase tracking-widest mb-3 px-1">{t('appearance')}</h3>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setTheme('light')}
+                        className={`flex-1 flex flex-col items-center gap-2 p-3 rounded-xl transition-all border-2 ${theme === 'light' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:bg-muted'
+                          }`}
+                      >
+                        <Sun className="w-5 h-5" />
+                        <span className="text-xs font-medium">{t('lightMode')}</span>
+                      </button>
+                      <button
+                        onClick={() => setTheme('dark')}
+                        className={`flex-1 flex flex-col items-center gap-2 p-3 rounded-xl transition-all border-2 ${theme === 'dark' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:bg-muted'
+                          }`}
+                      >
+                        <Moon className="w-5 h-5" />
+                        <span className="text-xs font-medium">{t('darkMode')}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <h3 className="font-bold text-sm text-muted-foreground uppercase tracking-widest mb-3 px-1">{t('language')}</h3>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setLanguage('fr')}
+                        className={`flex-1 flex flex-col items-center gap-2 p-3 rounded-xl transition-all border-2 ${language === 'fr' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:bg-muted'
+                          }`}
+                      >
+                        <Globe className="w-5 h-5" />
+                        <span className="text-xs font-medium">Français</span>
+                      </button>
+                      <button
+                        onClick={() => setLanguage('en')}
+                        className={`flex-1 flex flex-col items-center gap-2 p-3 rounded-xl transition-all border-2 ${language === 'en' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:bg-muted'
+                          }`}
+                      >
+                        <Globe className="w-5 h-5" />
+                        <span className="text-xs font-medium">English</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-border text-[10px] text-muted-foreground text-center">
+                    IRIS CUISINE v2.0 • {language === 'fr' ? 'Version Premium' : 'Premium Version'}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </nav>
+
       <AnimatePresence>
         {showAuthModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -80,13 +185,13 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
                 <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Settings className="w-8 h-8 text-primary animate-spin-slow" />
                 </div>
-                <h2 className="text-2xl font-bold text-foreground">Accès Administrateur</h2>
-                <p className="text-muted-foreground mt-2">Veuillez entrer le mot de passe secret</p>
+                <h2 className="text-2xl font-bold text-foreground">{t('adminAccess')}</h2>
+                <p className="text-muted-foreground mt-2">{t('secretPassword')}</p>
               </div>
 
               <form onSubmit={handleAuthSubmit} className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground ml-1">Mot De Passe</label>
+                  <label className="text-sm font-medium text-muted-foreground ml-1">{t('passwordLabel')}</label>
                   <input
                     autoFocus
                     type="password"
@@ -112,7 +217,7 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
                     type="submit"
                     className="flex-[2] py-4 px-6 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/20 font-bold"
                   >
-                    Se connecter
+                    {t('correctPassword')}
                   </button>
                 </div>
               </form>
@@ -121,208 +226,48 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:gap-4">
-          {/* Top Row: Logo and Utilities */}
-          <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <button
-              onClick={handleLogoClick}
-              className="hover:opacity-80 transition-opacity relative"
-            >
-              <Logo size="md" />
-              {logoClicks > 0 && logoClicks < 7 && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs"
-                >
-                  {logoClicks}
-                </motion.div>
-              )}
-            </button>
-
-
-
-            {/* Right side buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
-                className="p-3 rounded-lg hover:bg-muted transition-colors relative group"
-                title={language === 'fr' ? 'Switch to English' : 'Passer en Français'}
-              >
-                <Globe className="w-6 h-6 text-foreground" />
-                <span className="absolute -bottom-1 -right-1 text-[10px] font-bold bg-primary text-white rounded-full px-1">
-                  {language.toUpperCase()}
-                </span>
-              </button>
-
-              <button
-                onClick={toggleTheme}
-                className="p-3 rounded-lg hover:bg-muted transition-colors"
-                title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-              >
-                {theme === 'light' ? (
-                  <Sun className="w-6 h-6 text-primary" />
-                ) : (
-                  <Moon className="w-6 h-6 text-foreground" />
-                )}
-              </button>
-
-              <button
-                onClick={() => onNavigate('cart')}
-                className="relative p-3 rounded-lg hover:bg-muted transition-colors"
-              >
-                <ShoppingCart className="w-6 h-6 text-foreground" />
-                {cartItemsCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-1 bg-secondary text-secondary-foreground text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-lg"
-                  >
-                    {cartItemsCount}
-                  </motion.span>
-                )}
-              </button>
-
-              {/* Settings Button */}
-              <div className="relative">
-                <button
-                  onClick={() => setShowSettings(!showSettings)}
-                  className="p-3 rounded-lg hover:bg-muted transition-colors"
-                >
-                  <Settings className="w-6 h-6 text-foreground" />
-                </button>
-
-                {/* Settings Dropdown */}
-                <AnimatePresence>
-                  {showSettings && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute right-0 mt-2 w-64 bg-card rounded-xl shadow-2xl border border-border overflow-hidden"
-                    >
-                      <div className="p-4 border-b border-border">
-                        <h3 className="font-medium mb-1">{t('settings')}</h3>
-                        <p className="text-xs text-muted-foreground">
-                          {t('language')} & {t('theme')}
-                        </p>
-                      </div>
-
-                      {/* Theme Toggle */}
-                      <div className="p-4 border-b border-border">
-                        <label className="text-sm mb-2 block">{t('theme')}</label>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => {
-                              if (theme === 'dark') toggleTheme();
-                            }}
-                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'light'
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted hover:bg-muted/80'
-                              }`}
-                          >
-                            <Sun className="w-4 h-4" />
-                            <span className="text-sm">{t('lightMode')}</span>
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (theme === 'light') toggleTheme();
-                            }}
-                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${theme === 'dark'
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted hover:bg-muted/80'
-                              }`}
-                          >
-                            <Moon className="w-4 h-4" />
-                            <span className="text-sm">{t('darkMode')}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Language Toggle */}
-                      <div className="p-4">
-                        <label className="text-sm mb-2 block">{t('language')}</label>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => setLanguage('fr')}
-                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'fr'
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted hover:bg-muted/80'
-                              }`}
-                          >
-                            <Globe className="w-4 h-4" />
-                            <span className="text-sm">Français</span>
-                          </button>
-                          <button
-                            onClick={() => setLanguage('en')}
-                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-all ${language === 'en'
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted hover:bg-muted/80'
-                              }`}
-                          >
-                            <Globe className="w-4 h-4" />
-                            <span className="text-sm">English</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Admin hint */}
-                      <div className="p-3 bg-muted/30 text-xs text-muted-foreground text-center">
-                        💡 {language === 'fr' ? 'Cliquez 7 fois sur le logo pour accéder à l\'admin' : 'Click the logo 7 times to access admin'}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop Navigation (Bottom Row) */}
-          <div className="hidden md:flex items-center justify-center gap-8 pb-4">
+      {/* Bottom Main Navigation Bar */}
+      {/* Bottom Main Navigation Bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border shadow-[0_-5px_20px_-10px_rgba(0,0,0,0.1)] pb-safe">
+        <div className="max-w-4xl mx-auto px-2">
+          <div className="flex items-center justify-around h-16 md:h-20 gap-1 pb-2">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className={`flex items-center gap-2 px-6 py-2 rounded-full transition-all ${currentPage === item.id
-                  ? 'bg-primary text-primary-foreground shadow-md font-medium'
-                  : 'text-foreground hover:bg-muted font-medium'
+                className={`flex flex-col items-center justify-center flex-1 py-2 rounded-xl transition-all relative ${currentPage === item.id
+                  ? 'text-primary'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
               >
-                <item.icon className="w-5 h-5" />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile Navigation */}
-          <div className="md:hidden flex items-center justify-around pb-3 gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onNavigate(item.id)}
-                className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all flex-1 ${currentPage === item.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-foreground hover:bg-muted'
-                  }`}
-              >
-                <item.icon className="w-5 h-5" />
-                <span className="text-xs">{item.label}</span>
+                <div className={`p-1.5 rounded-lg transition-colors ${currentPage === item.id ? 'bg-primary/10' : ''
+                  }`}>
+                  <item.icon className="w-6 h-6" />
+                </div>
+                <span className="text-[10px] md:text-xs font-medium mt-1 uppercase tracking-wider">{item.label}</span>
+                {currentPage === item.id && (
+                  <motion.div
+                    layoutId="activeNav"
+                    className="absolute bottom-0 w-8 h-1 bg-primary rounded-t-full"
+                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                  />
+                )}
               </button>
             ))}
           </div>
         </div>
-      </div>
+      </nav>
 
-      {/* Click outside to close settings */}
       {showSettings && (
         <div
-          className="fixed inset-0 z-30"
+          className="fixed inset-0 z-40 bg-black/5 md:bg-transparent"
           onClick={() => setShowSettings(false)}
         />
-      )}
-    </nav>
+      )
+      }
+
+      {/* Spacer for content */}
+      <div className="h-16 w-full" />
+    </>
   );
 }

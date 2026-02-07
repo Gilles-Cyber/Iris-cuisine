@@ -1,4 +1,4 @@
-# 🍽️ Guide d'Utilisation - IRISFOOD
+# 🍽️ Guide d'Utilisation - IRIS CUISINE
 
 ## 🚀 Démarrage Rapide
 
@@ -29,10 +29,10 @@
 ## 🔐 Accès Administration
 
 ### Méthode Secrète
-**Cliquez 7 fois sur le logo IRISFOOD** dans la barre de navigation
+**Cliquez 7 fois sur le logo IRIS CUISINE** dans la barre de navigation
 
 #### Comment faire :
-1. Regardez le logo IRISFOOD en haut à gauche
+1. Regardez le logo IRIS CUISINE en haut à gauche
 2. Cliquez rapidement 7 fois dessus
 3. Un **compteur** apparaît après le premier clic
 4. Au 7ème clic → Accès au panneau admin !
@@ -147,7 +147,7 @@ Tous les prix sont affichés en **Francs CFA** (Cameroun)
 
 ## 📞 Contacts
 
-### Restaurant IRISFOOD
+### Restaurant IRIS CUISINE
 - **Adresse** : 123 Avenue du Restaurant, Yaoundé, Cameroun
 - **Téléphone** : +237 6 XX XX XX XX
 - **Horaires** : 
@@ -225,4 +225,4 @@ L'application s'adapte à tous les écrans :
 
 ---
 
-**Bon appétit avec IRISFOOD ! 🍽️✨**
+**Bon appétit avec IRIS CUISINE ! 🍽️✨**
