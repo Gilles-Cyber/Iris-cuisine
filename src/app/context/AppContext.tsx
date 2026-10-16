@@ -540,6 +540,18 @@ const translations = {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Read a JSON value from localStorage, falling back if it is missing or corrupted
+function loadStored<T>(key: string, fallback: T): T {
+  const saved = localStorage.getItem(key);
+  if (!saved) return fallback;
+  try {
+    return JSON.parse(saved) as T;
+  } catch (e) {
+    console.error(`Error loading ${key}:`, e);
+    return fallback;
+  }
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem('irisfood_language');
@@ -552,19 +564,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
 
   // Menu Data State
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(() => {
-    const saved = localStorage.getItem('irisfood_menu');
-    return saved ? JSON.parse(saved) : initialMenuItems;
-  });
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(() => loadStored<MenuItem[]>('irisfood_menu', initialMenuItems));
 
   // Table Data State
-  const [tables, setTables] = useState<TableData[]>(() => {
-    const saved = localStorage.getItem('irisfood_tables');
-    return saved ? JSON.parse(saved) : initialTablesData;
-  });
+  const [tables, setTables] = useState<TableData[]>(() => loadStored<TableData[]>('irisfood_tables', initialTablesData));
 
   useEffect(() => {
     localStorage.setItem('irisfood_language', language);
+    document.documentElement.lang = language;
   }, [language]);
 
   useEffect(() => {
@@ -587,10 +594,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [tables]);
 
   // Footer Data State
-  const [footerInfo, setFooterInfo] = useState<FooterInfo>(() => {
-    const saved = localStorage.getItem('irisfood_footer');
-    return saved ? JSON.parse(saved) : initialFooterInfo;
-  });
+  const [footerInfo, setFooterInfo] = useState<FooterInfo>(() => loadStored<FooterInfo>('irisfood_footer', initialFooterInfo));
 
   // Persist Footer Data
   useEffect(() => {
@@ -598,10 +602,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [footerInfo]);
 
   // Category Data State
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const saved = localStorage.getItem('irisfood_categories');
-    return saved ? JSON.parse(saved) : initialCategories;
-  });
+  const [categories, setCategories] = useState<Category[]>(() => loadStored<Category[]>('irisfood_categories', initialCategories));
 
   // Persist Category Data
   useEffect(() => {

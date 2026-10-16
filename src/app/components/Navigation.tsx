@@ -5,6 +5,26 @@ import { ShoppingCart, Calendar, Home, UtensilsCrossed, Settings, Sun, Moon, Glo
 import { useApp, Page } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 
+// SHA-256 hash of the admin password, set in .env (see .env.example)
+const ADMIN_PASSWORD_HASH = import.meta.env.VITE_ADMIN_PASSWORD_HASH as string | undefined;
+
+async function isAdminPassword(password: string): Promise<boolean> {
+  if (!ADMIN_PASSWORD_HASH) {
+    console.error('VITE_ADMIN_PASSWORD_HASH is not set: admin access is disabled.');
+    return false;
+  }
+  if (!crypto?.subtle) {
+    // crypto.subtle only exists over HTTPS or on localhost
+    console.error('Admin login requires HTTPS (or localhost).');
+    return false;
+  }
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+  const hash = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return hash === ADMIN_PASSWORD_HASH.trim().toLowerCase();
+}
+
 interface NavigationProps {
   currentPage: Page;
   onNavigate: (page: Page) => void;
@@ -44,9 +64,9 @@ export function Navigation({ currentPage, onNavigate, cartItemsCount }: Navigati
     }
   };
 
-  const handleAuthSubmit = (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === 'Gilles1234') {
+    if (await isAdminPassword(password)) {
       onNavigate('admin');
       setShowAuthModal(false);
       setPassword('');

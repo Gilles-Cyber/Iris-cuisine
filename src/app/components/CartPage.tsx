@@ -5,7 +5,7 @@ import { Minus, Plus, Trash2, ShoppingBag, CreditCard, Check } from 'lucide-reac
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { useApp, Page } from '../context/AppContext';
-import { euroToFCFA } from '../utils/currency';
+import { euroToFCFA, formatPrice } from '../utils/currency';
 
 interface CartItem extends MenuItem {
   quantity: number;
@@ -57,7 +57,7 @@ export function CartPage({ cartItems, onUpdateQuantity, onRemoveItem, onClearCar
 
     setOrderPlaced(true);
     toast.success(t('orderSuccess'), {
-      description: `${t('totalAmount')}: ${total.toLocaleString()} FCFA`,
+      description: `${t('totalAmount')}: ${formatPrice(total)}`,
       duration: 5000,
     });
 

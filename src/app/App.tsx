@@ -10,7 +10,7 @@ import { AdminPage } from './components/AdminPage';
 import { FloatingControls } from './components/FloatingControls';
 import { Toaster } from 'sonner';
 import { Footer } from './components/Footer';
-import { AppProvider, Page } from './context/AppContext';
+import { AppProvider, Page, useApp } from './context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface CartItem extends MenuItem {
@@ -187,16 +187,16 @@ export default function App() {
         </AnimatePresence>
 
         {/* Toast notifications */}
-        <Toaster
-          position="bottom-right"
-          richColors
-          closeButton
-          theme="light"
-        />
+        <ThemedToaster />
 
         {/* Footer */}
         <Footer onNavigate={handleNavigate} />
       </div>
     </AppProvider>
   );
+}
+// Toast notifications follow the app's light/dark theme
+function ThemedToaster() {
+  const { theme } = useApp();
+  return <Toaster position="bottom-right" richColors closeButton theme={theme} />;
 }
